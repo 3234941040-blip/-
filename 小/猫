@@ -1,0 +1,133 @@
+-- 体型控制UI（20倍上限·可拖动·可关闭·LocalScript）
+local Players = game:GetService("Players")
+local player = Players.LocalPlayer
+local PlayerGui = player:WaitForChild("PlayerGui") -- 确保UI容器加载
+
+-- 1. 创建UI（含拖动标题栏+关闭按钮）
+本地ui=Instance.new("ScreenGui")
+ui.Name="SizeControlUI"
+ui.Parent=PlayerGui
+
+-- 主面板（可拖动）
+本地面板=Instance.new(“Frame”)
+panel.Size=UDim2.new(0，180，0，110)
+面板位置=UDim2.new(0.5，-90，0.5，-55)
+panel.BackgroundColor3=Color3.new(0.15、0.15、0.15)
+面板背景透明度=0.3
+panel.Active=true--启用鼠标事件接收
+panel.Draggable=true--核心拖动功能
+panel.Parent=ui
+
+-- 标题栏（拖动触发区）
+本地titleBar=Instance.new("TextLabel")
+titleBar.Size=UDim2.new(1，0，0，25)
+titleBar.BackgroundColor3=Color3.new(0.25，0.25，0.35)
+titleBar.Text="体型控制（20倍上限）"
+titleBar.TextColor3=Color3.new(1，1，1)
+titleBar.TextSize=12
+titleBar.TextXAlignment=枚举.TextXAlignment.Center
+titleBar.Parent=面板
+
+-- 新增：关闭按钮（右上角）
+本地closeBtn=Instance.new("TextButton")
+closeBtn.Name="CloseUI"
+closeBtn.Size=UDim2.new(0，20，0，20)
+closeBtn.位置=UDim2.新(1，-23，0，2.5)--靠标题栏右上角定位
+closeBtn.BackgroundColor3=Color3.New(0.8，0.，0.2)
+closeBtn.Text="×"
+closeBtn.TextColor3=Color3.new(1，1，1)
+closeBtn.TextSize=14
+closeBtn.TextXAlignment=枚举.TextXAlignment.Center
+closeBtn.Parent=面板
+-- 关闭逻辑：点击销毁整个UI
+closeBtn.MouseButton1Click:Connect(函数()
+用户界面：销毁()
+结束)
+
+-- 体型显示标签（避开标题栏）
+本地sizeLabel=Instance.new("TextLabel")
+sizeLabel.Size=UDim2.new(1，0，0，25)
+sizeLabel.Position=UDim2.new(0，0，0.25)
+sizeLabel.BackgroundTransparency=1
+sizeLabel.Text="当前体型：1.0x"
+sizeLabel.TextColor3=Color3.new(1，1，1)
+sizeLabel.TextScaled=true
+sizeLabel.Parent=面板
+
+-- 放大按钮
+局部放大BTN=Instance.new("TextButton")
+expandBtn.Size=UDim2.new(0.45，0，0，30)
+expandBtn.Position=UDim2.new(0，5，0，60)
+放大Btn.BackgroundColor3=Color3.新建(0.2，0.7，0.2)
+expoliteBtn.Text="放大"
+expanditeBtn.TextColor3=Color3.new(1，1，1)
+expolitBtn.TextScaled=true
+expanditeBtn.Parent=面板
+
+-- 缩小按钮
+本地shrinkBtn=Instance.new("TextButton")
+shrinkBtn.Size=UDim2.new(0.45，0，0，30)
+shrinkBtn.Position=UDim2.new(0.5，5，0，60)
+shrinkBtn.BackgroundColor3=Color3.New(0.7，0.，0.2)
+shrinkBtn.Text="缩小"
+shrinkBtn.TextColor3=Color3.new(1，1，1)
+shrinkBtn.TextScaled=true
+shrinkBtn.Parent=面板
+
+-- 2. 核心体型控制逻辑（保留原功能）
+本地currentSize=1.0
+局部尺寸步长=0.8
+局部尺寸限制={min=0.5，max=20.0}
+局部字符
+
+-- 角色加载时应用当前体型
+player.CharacterAdded：连接(功能(c)
+char=c
+char:scaleto(currentSize)
+结束)
+
+-- 放大逻辑
+expolizeBtn.鼠标按钮1单击：连接(函数()
+如果未充电，则
+sizeLabel.Text="角色未加载！"
+sizeLabel.TextColor3=Color3.new(1，0.5，0.5)
+task.wait(1.5)
+sizeLabel.Text=string.format("当前体型：%.1fx"，currentSize)
+sizeLabel.TextColor3=Color3.new(1，1，1)
+返回
+结束
+如果currentSize<sizeLimit.max，则
+currentSize=数学。min(当前大小+sizeStep，sizeLimit.最大)
+char:scaleto(currentSize)
+sizeLabel.Text=string.format("当前体型：%.1fx"，currentSize)
+其他
+sizeLabel.Text="已达20倍上限！"
+sizeLabel.TextColor3=Color3.new(1，0.8，0)
+task.wait(1)
+sizeLabel.Text=string.format("当前体型：%.1fx"，currentSize)
+sizeLabel.TextColor3=Color3.new(1，1，1)
+结束
+结束)
+
+-- 缩小逻辑
+shrinkBtn.MouseButton1单击：连接(功能()
+如果未充电，则
+sizeLabel.Text="角色未加载！"
+sizeLabel.TextColor3=Color3.new(1，0.5，0.5)
+task.wait(1.5)
+sizeLabel.Text=string.format("当前体型：%.1fx"，currentSize)
+sizeLabel.TextColor3=Color3.new(1，1，1)
+返回
+结束
+如果currentSize>sizeLimit.min，则
+currentSize=数学。Max(currentSize-sizeStep，sizeLimit.最小)
+char:scaleto(currentSize)
+sizeLabel.Text=string.format("当前体型：%.1fx"，currentSize)
+其他
+sizeLabel.Text="已达最小体型！"
+sizeLabel.TextColor3=Color3.new(1，0.8，0)
+task.wait(1)
+sizeLabel.Text=string.format("当前体型：%.1fx"，currentSize)
+sizeLabel.TextColor3=Color3.new(1，1，1)
+结束
+结束)
